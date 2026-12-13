@@ -9,7 +9,7 @@ jobs:
     steps:
       - name: Checkout project
         id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: ./repo
           fetch-depth: 0
@@ -23,7 +23,7 @@ jobs:
         id: genfiles
         run: |
           cd ./repo
-          echo ::set-output name=version::$(git tag --sort=version:refname | tail -n1 | tr -d 'v' | tr -d '\n')
+          echo "version=$(git tag --sort=version:refname | tail -n1 | tr -d 'v' | tr -d '\n')" >> "$GITHUB_OUTPUT"
           perl ./scripts/generate_release_notes.pl --html
           mv ./release_notes ../
 

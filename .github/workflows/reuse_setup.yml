@@ -8,12 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Cache src
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: repo
-          path: ./*
+          path: |
+            ./*
+            !.git
+          include-hidden-files: true

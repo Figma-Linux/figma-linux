@@ -9,23 +9,27 @@ jobs:
     steps:
       - name: Checkout project
         id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Cache src
         id: cache-src
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: repo
-          path: ./*
+          path: |
+            ./*
+            !.git
+          include-hidden-files: true
 
   build_arm64v8:
     needs: setup
     name: build for arm64v8
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/download-artifact@v4.1.7
+    - uses: actions/download-artifact@v8
       with:
         name: repo
         path: ./
@@ -37,10 +41,10 @@ jobs:
         chmod +x ./**/*.pl
 
     - name: Set up QEMU
-      uses: docker/setup-qemu-action@v1
+      uses: docker/setup-qemu-action@v4
 
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v1
+      uses: docker/setup-buildx-action@v4
 
     - name: Build in Docker
       id: build
@@ -51,7 +55,7 @@ jobs:
 
     - name: Cache arm64v8 artifacts
       id: cache-arm64v8-artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
         name: arm64v8
         path: build/installers/*
@@ -64,7 +68,7 @@ jobs:
       - name: mkdir installers
         run: mkdir -p ./build/installers
 
-      - uses: actions/download-artifact@v4.1.7
+      - uses: actions/download-artifact@v8
         with:
           name: arm64v8
           path: ./build/installers
@@ -72,8 +76,8 @@ jobs:
       - name: Get version
         id: version
         run: |
-          echo ::set-output name=release::$(cat build/installers/version)
-          echo ::set-output name=ref::"refs/tags/v$(cat build/installers/version)"
+          echo "release=$(cat build/installers/version)" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/v$(cat build/installers/version)" >> "$GITHUB_OUTPUT"
           sha256sum ./build/installers/figma-linux* || echo ""
 
       - name: Upload release assets
@@ -94,7 +98,7 @@ jobs:
     name: build for amd64
     needs: setup
     steps:
-      - uses: actions/download-artifact@v4.1.7
+      - uses: actions/download-artifact@v8
         with:
           name: repo
           path: ./
@@ -115,7 +119,7 @@ jobs:
 
       - name: Cache amd64 artifacts
         id: cache-amd64-artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: amd64
           path: build/installers/*
@@ -128,7 +132,7 @@ jobs:
       - name: mkdir installers
         run: mkdir -p ./build/installers
 
-      - uses: actions/download-artifact@v4.1.7
+      - uses: actions/download-artifact@v8
         with:
           name: amd64
           path: ./build/installers
@@ -136,8 +140,8 @@ jobs:
       - name: Get version
         id: version
         run: |
-          echo ::set-output name=release::$(cat build/installers/version)
-          echo ::set-output name=ref::"refs/tags/v$(cat build/installers/version)"
+          echo "release=$(cat build/installers/version)" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/v$(cat build/installers/version)" >> "$GITHUB_OUTPUT"
           sha256sum ./build/installers/figma-linux* || echo ""
 
       - name: Upload release assets

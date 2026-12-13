@@ -7,7 +7,7 @@ jobs:
     name: amd64
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4.1.7
+      - uses: actions/download-artifact@v8
         with:
           name: amd64
           path: ./
@@ -18,7 +18,7 @@ jobs:
           ls -la .
           ls -la ./build
           ls -la ./build/installers || echo ""
-          echo ::set-output name=release::$(cat build/installers/version)
+          echo "release=$(cat build/installers/version)" >> "$GITHUB_OUTPUT"
           sha256sum ./build/installers/figma-linux* || echo ""
 
       - name: Upload release assets

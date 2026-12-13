@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     name: amd64
     steps:
-      - uses: actions/download-artifact@v4.1.7
+      - uses: actions/download-artifact@v8
         with:
           name: repo
           path: ./
@@ -32,7 +32,7 @@ jobs:
       #   path: build/installers/figma-linux_*.*
       - name: Cache amd64 artifacts
         id: cache-amd64-artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: amd64
           path: |

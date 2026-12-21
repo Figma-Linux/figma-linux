@@ -29,7 +29,7 @@ jobs:
         run: bun run lint
 
       - name: Unit tests
-        run: bun test tests/unit/
+        run: bun test --parallel tests/unit/
 
       # The e2e suite drives the real Electron binary against dist/, so it needs
       # a production build first. It is worth the ~2 minutes: these tests cover

@@ -87,8 +87,16 @@ former Prettier (100 cols, double quotes, semicolons, trailing-all); `noExplicit
 `.svelte` files are not linted/formatted — only `svelte-check` (Biome doesn't parse Svelte 5 runes
 yet). ESLint and Prettier were removed in favor of Biome.
 
-`svelte-check` covers types; rune antipatterns (assignment to `$derived`, unguarded `bind:this` in
-`$effect`, leftover `on:click`) slip through it. `bunx @sveltejs/mcp svelte-autofixer <file>` catches
+`svelte-check` covers types. With TypeScript 7.1 as `typescript` it runs the native compiler
+(experimental TS 7 mode, picked automatically) and reads `.svelte` files through
+`@sveltejs/ts-content-mapper`, registered under `contentMappers` in `tsconfig.json`. A bare
+`bunx tsc --noEmit -p .` needs `--runExternalCode` for that mapper. TS 7 has no JS API
+(`transpileModule` is gone), which is why `svelte.config.js` uses `vitePreprocess` instead of
+`svelte-preprocess`; the build itself never loads `typescript`, so the Flatpak dependency set
+leaves it out.
+
+Rune antipatterns (assignment to `$derived`, unguarded `bind:this` in
+`$effect`, leftover `on:click`) slip through `svelte-check`. `bunx @sveltejs/mcp svelte-autofixer <file>` catches
 those — one file per invocation, not wired into any script. Runs from the bunx cache and leaves
 `bun.lock` untouched.
 
@@ -101,6 +109,9 @@ bun run test:unit
 # E2E tests (Playwright)
 bun run test:e2e
 ```
+
+`test:unit` runs files in parallel (`bun test --parallel`, bun 1.5+): the suite spends most of its
+13.7 s serial time waiting on real timers, so workers cut it to ~6 s (measured 2026-12-21).
 
 Unit tests are in `tests/unit/` (mirroring `src/`) — `test:unit` and CI run only that folder, so a
 `*.test.ts` beside its source is never executed. E2E tests are in `tests/e2e/`; `bun run test:e2e` builds nothing — run `bun run build`
@@ -688,6 +699,13 @@ Local AUR repos: `/home/arx/aur/figma-linux-next/`, `/home/arx/aur/figma-linux-n
 **Pacman uses system Electron** — version may lag behind project's Electron. `-bin` package bundles Electron from the release zip for version parity.
 
 ### bun test and electron mocking
+Since bun 1.5 a `mock.module()` lasts only until the end of its test file, and modules that
+imported the mock are evaluated again for the next file. A timer a test leaves pending (a warm
+tab scheduled by an un-torn-down `Window`) then fires in the *next* file against the real,
+uninitialised `storage` and fails a test there, though every file passes on its own.
+`Window.test.ts` destroys every `WarmTabManager` it scheduled in `afterAll`; a new test file that
+starts timers needs the same.
+
 bun validates named ESM exports statically before mocks run. `src/utils/Main/net.ts` imports `{ net }` from electron, so any test that touches the `Utils/Main` import chain needs electron pre-mocked. The preload at `tests/unit/electron-preload.ts` (registered via `bunfig.toml`) handles this globally — do not add per-file electron mocks.
 
 ## Common Development Tasks

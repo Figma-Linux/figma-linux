@@ -156,8 +156,13 @@ export default class WindowManager {
   };
 
   public focusLastWindow() {
-    const window = this.windows.get(this.lastFocusedwindowId);
+    const window = this.windows.get(this.lastFocusedwindowId) ?? this.windows.values().next().value;
 
+    if (!window) {
+      return;
+    }
+
+    this.lastFocusedwindowId = window.id;
     window.focus();
   }
   public saveState() {

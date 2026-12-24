@@ -15,7 +15,7 @@ import {
 
 import * as Const from "Const";
 import { request } from "Utils/Main";
-import { isAppAuthLink, isValidProjectLink } from "Utils/Common";
+import { isAppAuthLink, isFigmaProtocolUrl, isFigmaUrl } from "Utils/Common";
 import Args from "./Args";
 import { logger } from "./Logger";
 import { storage } from "./Storage";
@@ -78,7 +78,7 @@ export default class App {
     let projectLink = "";
     logger.debug("second-instance, argv: ", argv);
 
-    const paramIndex = argv.findIndex((i) => isValidProjectLink(i));
+    const paramIndex = argv.findIndex((i) => isFigmaProtocolUrl(i) || isFigmaUrl(i));
     const hasAppAuthorization = argv.find((i) => isAppAuthLink(i));
 
     logger.debug("second-instance, hasAppAuthorization: ", hasAppAuthorization);

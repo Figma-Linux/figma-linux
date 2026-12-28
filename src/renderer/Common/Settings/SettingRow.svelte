@@ -39,7 +39,7 @@
       {#each allBadges as b (b.text)}<span class="badge {b.kind ?? 'accent'}">{b.text}</span>{/each}
     </span>
     {#if shownSubtitle}
-      <span class="subtitle" class:truncate>{shownSubtitle}</span>
+      <span class={["subtitle", { truncate }]}>{shownSubtitle}</span>
     {/if}
   </div>
   <div class="control">

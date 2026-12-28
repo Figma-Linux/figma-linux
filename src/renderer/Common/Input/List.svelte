@@ -13,7 +13,7 @@
 `}
 >
   {#each items as item (item.id)}
-    {@const Item = item.item}
+    {const Item = $derived(item.item)}
     <Item
       text={item.text}
       {...item.itemArgs}

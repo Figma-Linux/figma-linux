@@ -34,31 +34,31 @@
     ]
   },
   "dependencies": {
-    "chokidar": "^6.0.0",
-    "electron-log": "^5.4.4",
-    "fontkit": "^3.0.0"
+    "chokidar": "^6.0.1",
+    "electron-log": "^5.5.0",
+    "fontkit": "^3.1.1"
   },
   "trustedDependencies": [
     "electron"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@playwright/test": "^1.65.2",
-    "@sveltejs/ts-content-mapper": "^0.2.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.5.0",
     "@types/fontkit": "^2.0.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "cross-env": "^10.1.0",
-    "electron": "45.6.1",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "nodemon": "^3.1.14",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.8.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "^7.1.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.6",
     "vite-plugin-electron": "^1.2.0"
   },
   "overrides": {

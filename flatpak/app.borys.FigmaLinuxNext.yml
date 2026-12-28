@@ -120,7 +120,7 @@ modules:
       - cp flatpak/package-lock.json dist/package-lock.json
       - cd dist && npm install --omit=dev --offline --no-audit --no-fund && rm -f package-lock.json && cd ..
       - mkdir -p /app/main
-      - unzip -q flatpak-node/cache/electron/electron-v45.6.1-linux-x64.zip -d /app/main
+      - unzip -q flatpak-node/cache/electron/electron-v45.8.2-linux-x64.zip -d /app/main
       - mkdir -p /app/main/resources/app
       - cp -a dist/. /app/main/resources/app/
       - install -Dm755 run.sh /app/bin/figma-linux-next

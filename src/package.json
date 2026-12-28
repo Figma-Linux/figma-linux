@@ -8,8 +8,8 @@
   "author": "Figma Linux Community",
   "license": "GPL-2.0-only",
   "dependencies": {
-    "chokidar": "^6.0.0",
-    "electron-log": "^5.4.4",
-    "fontkit": "^3.0.0"
+    "chokidar": "^6.0.1",
+    "electron-log": "^5.5.0",
+    "fontkit": "^3.1.1"
   }
 }

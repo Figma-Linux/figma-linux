@@ -35,7 +35,7 @@
 {#if groups.length}
   <div class="tool-groups">
     {#each groups as g (g.id)}
-      <div class="tool-group" class:off={!g.on}>
+      <div class={["tool-group", { off: !g.on }]}>
         <div class="group-title">{g.title} <span class="group-note">{g.list.length} · {g.note}</span></div>
         <ul>
           {#each g.list as t (t.name)}

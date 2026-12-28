@@ -92,8 +92,7 @@
         <li>
           <button
             type="button"
-            class="nav-item"
-            class:active={!query && current === s.id}
+            class={["nav-item", { active: !query && current === s.id }]}
             aria-current={!query && current === s.id ? "page" : undefined}
             onclick={() => {
               query = "";
@@ -119,7 +118,7 @@
           <p>{section.description}</p>
         {/if}
       </div>
-      <span class="save-status" class:error={saveState.status === "error"} role="status">{saveText}</span>
+      <span class={["save-status", { error: saveState.status === "error" }]} role="status">{saveText}</span>
     </header>
 
     {#if saveState.pendingRestart.length > 0}

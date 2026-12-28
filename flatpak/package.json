@@ -5,20 +5,20 @@
   "private": true,
   "_comment": "Dependency set for the offline Flatpak build. Mirrors root package.json's build tooling (vite, svelte, electron) minus test/lint/packaging tooling that isn't needed to produce dist/ (no Playwright, no electron-builder \u2014 the Flatpak build unzips the electron-builder-managed npm 'electron' package's vendored binary directly via flatpak-node-generator's electron caching instead of running electron-builder, since electron-builder's own auxiliary tool downloads (app-builder etc.) aren't vendored offline). Keep version/name/dependencies/overrides in sync with the root package.json and src/package.json. Regenerate package-lock.json and generated-sources.json after editing (see flatpak/app.borys.FigmaLinuxNext.yml).",
   "dependencies": {
-    "chokidar": "^6.0.0",
-    "electron-log": "^5.4.4",
-    "fontkit": "^3.0.0"
+    "chokidar": "^6.0.1",
+    "electron-log": "^5.5.0",
+    "fontkit": "^3.1.1"
   },
   "trustedDependencies": [
     "electron"
   ],
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.60.2",
-    "vite": "^8.4.1",
+    "svelte": "^5.63.0",
+    "vite": "^8.4.6",
     "vite-plugin-electron": "^1.2.0",
-    "electron": "45.6.1"
+    "electron": "45.8.2"
   },
   "overrides": {
     "hosted-git-info": "^7"

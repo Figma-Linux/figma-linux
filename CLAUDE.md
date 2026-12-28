@@ -516,7 +516,7 @@ native Wayland, no flags, "WebGPU interop: Hardware accelerated". Intel is not d
 ## Important Gotchas
 
 ### Electron version is exact (no caret) — every bump needs an OAuth test
-`package.json` lists an exact version, currently `"electron": "45.6.1"` (Chromium 156.0.8078.129, Node 24.23.0), bumped 2026-12-07 from 45.5.0. Last verified: 45.6.1 (2026-12-07, clean profile, `scripts/oauth-login-test.sh --dist --auto`), `__Host-figma.authn` lands and persists on disk. Before that: 45.5.0 (2026-11-25, packaged build), 45.3.1 (2026-11-13), 45.1.0 (2026-10-30). 45.1.0 came from 44.5.1 on 2026-10-29 (via 44.10.0). 44.10.0 was never shipped or login-tested on its own. Quit is `Ctrl+Alt+Q`, not `Ctrl+Q`.
+`package.json` lists an exact version, currently `"electron": "45.8.2"` (Chromium 156.0.8078.159, Node 24.24.0), bumped 2026-12-29 from 45.6.1; **its login test is still pending, do not release before it passes**. Last verified: 45.6.1 (2026-12-07, clean profile, `scripts/oauth-login-test.sh --dist --auto`), `__Host-figma.authn` lands and persists on disk. Before that: 45.5.0 (2026-11-25, packaged build), 45.3.1 (2026-11-13), 45.1.0 (2026-10-30). 45.1.0 came from 44.5.1 on 2026-10-29 (via 44.10.0). 44.10.0 was never shipped or login-tested on its own. Quit is `Ctrl+Alt+Q`, not `Ctrl+Q`.
 
 45 strips `Buffer`, `setImmediate` and the `events`/`timers`/`url` modules from sandboxed preloads. Ours (`bridge.js`, `loadContent.js`, `loadMainContent.js`) only `require("electron")`; keep it that way or add a polyfill.
 

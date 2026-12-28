@@ -72,7 +72,7 @@
   {#key `${data.mode}-${data.groupId ?? data.tabId}`}
     <div class="card" data-frame={data.frame}>
       <input
-        use:focusOnMount
+        {@attach focusOnMount}
         class="name-input"
         type="text"
         placeholder="Name this group"
@@ -82,8 +82,7 @@
         {#each TAB_GROUP_COLORS as c (c)}
           <button
             type="button"
-            class="swatch"
-            class:selected={c === color}
+            class={["swatch", { selected: c === color }]}
             style="--swatch-color: {c}"
             role="radio"
             aria-checked={c === color}

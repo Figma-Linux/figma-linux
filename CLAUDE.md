@@ -215,6 +215,11 @@ new App(new WindowManager(), new Session(), new FontManager());
 - Three live tab types: `MainTab` (always present), regular `Tab`s, `CommunityTab`, plus
   `DiscardedTab` — a shell with no `WebContentsView` for a saved tab that is not loaded yet
   (`app.lazyRestoreTabs`); `reviveTab()` turns it into a `Tab` when it is first needed
+- "Unload Tab" in a tab's context menu is the reverse (#40): `Window.unloadTab()` →
+  `discardTab()` destroys the page and leaves a `DiscardedTab` with the same id, slot, group and
+  hover-card data. The tab in front hands over to the nearest *loaded* tab or Home, since showing
+  another unloaded one would load it. Figma's `setSaved` (`updateSaveStatus` IPC →
+  `Tab.hasUnsavedChanges`) makes it ask first; that flag has not been seen from the live page yet
 - Each tab is a `WebContentsView` positioned below the panel
 - Only one tab visible at a time
 

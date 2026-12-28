@@ -16,6 +16,7 @@ declare namespace Electron {
     on(event: "newWindow", listener: (sender: Electron.WebContents) => void): this;
     on(event: "reloadTab", listener: (tabId: number) => void): this;
     on(event: "closeTab", listener: (windowId: number, tabId: number) => void): this;
+    on(event: "unloadTab", listener: (windowId: number, tabId: number) => void): this;
     on(event: "closeCurrentTab", listener: (windowId: number) => void): this;
     on(event: "focusNextTab", listener: (windowId: number) => void): this;
     on(event: "focusPrevTab", listener: (windowId: number) => void): this;
@@ -79,6 +80,7 @@ declare namespace Electron {
     emit(event: "reloadTab", tabId: number): boolean;
     emit(event: "closeCommunityTab"): boolean;
     emit(event: "closeTab", windowId: number, tabId: number): boolean;
+    emit(event: "unloadTab", windowId: number, tabId: number): boolean;
     emit(event: "closeCurrentTab", windowId: number): boolean;
     emit(event: "reopenClosedTab", windowId: number): boolean;
     emit(event: "closeCurrentWindow", windowId: number): boolean;

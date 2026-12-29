@@ -19,6 +19,9 @@ bun.lockb
 !/docs/README.md
 !/docs/notes/
 !/docs/images/
+# Local only: third-party skill texts and a benchmark report.
+/docs/notes/chatgpt-figma/
+/docs/notes/mcp-benchmark-official-vs-local.md
 
 # Flatpak local build output (flatpak-builder --user --install build-dir flatpak/...)
 build-dir

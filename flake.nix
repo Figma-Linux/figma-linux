@@ -21,10 +21,10 @@
       # the previous release — that window is the build itself, not a release
       # cycle: CI writes the new pair to dev as soon as the binaries exist.
       release = {
-        version = "0.27.0";
+        version = "0.28.0";
         hashes = {
-          x86_64-linux  = "sha256-yfRzxhkuQ0xd66r7q0VmlLl9H67dpPr70I21QCXU7h8=";
-          aarch64-linux = "sha256-EQdOr3YVdEk8wH4Uxs0CQ5sHel1Az96epboEwDOwDl8=";
+          x86_64-linux  = "sha256-To5+J0rySIcCkQ9Gm3Ro+zqVO0z0Mr0lu49ZZlmoR/0=";
+          aarch64-linux = "sha256-XkjZC+ke4JxP/SiPoUF256xCi16grKs8tvjC5FydTfM=";
         };
       };
 

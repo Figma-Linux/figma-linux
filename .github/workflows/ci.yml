@@ -3,8 +3,20 @@ name: CI
 on:
   push:
     branches: [staging, dev]
+    # Nothing here is built or tested. CHANGELOG.md is not listed: What's New is generated from it.
+    paths-ignore:
+      - .gitignore
+      - CLAUDE.md
+      - README.md
+      - "docs/**"
+  # No path filter: dev requires this check, and a skipped workflow leaves the PR waiting forever.
   pull_request:
     branches: [staging, dev]
+
+# A newer push to the same branch or PR replaces a run still going; runs on dev always finish.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' }}
 
 jobs:
   test:

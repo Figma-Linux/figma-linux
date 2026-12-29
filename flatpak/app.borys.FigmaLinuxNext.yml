@@ -135,8 +135,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/arximus88/figma-linux-next.git
-        tag: v0.27.0
-        commit: 14f6b331393657e0b6b6c9cf54ccf92825fa9e0b
+        tag: v0.28.0
       - generated-sources.json
       # These four overwrite what the git checkout brought in. Packaging metadata
       # is edited here and takes effect on the next build; read from the tag it

@@ -56,6 +56,7 @@
 
   <!-- Newest first; kept in step with package.json by scripts/sync_flatpak_release.py. -->
   <releases>
+    <release version="0.28.0" date="2026-12-29"/>
     <release version="0.27.0" date="2026-12-08"/>
     <release version="0.26.0" date="2026-11-25"/>
     <release version="0.25.0" date="2026-11-13"/>

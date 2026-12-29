@@ -7,7 +7,7 @@ export class NativeDialogs implements ProviderDialog {
       title: options.title,
       message: options.message,
       detail: options.detail,
-      defaultId: 0,
+      defaultId: options.type === "question" && options.defaultFocusedButton === "Cancel" ? 1 : 0,
     };
 
     if (options.type === "question") {
@@ -39,7 +39,7 @@ export class NativeDialogs implements ProviderDialog {
       title: options.title,
       message: options.message,
       detail: options.detail,
-      defaultId: 0,
+      defaultId: options.type === "question" && options.defaultFocusedButton === "Cancel" ? 1 : 0,
     };
 
     if (options.type === "question") {

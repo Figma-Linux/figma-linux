@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from "svelte";
+  import { fromAction } from "svelte/attachments";
   import { tabReorder } from "./tabReorder";
   import { tabSlide } from "./motion";
   import { tabHover } from "./tabHover";
@@ -142,13 +143,13 @@
 </script>
 
 <section
-  use:tabReorder={{
+  {@attach fromAction(tabReorder, () => ({
     onReorder,
     onActivate,
     onToggleGroupCollapse,
     enabled: items.length > 1 || groups.length > 0,
-  }}
-  use:tabHover={{ enabled: layout.tabHoverPreviews }}
+  }))}
+  {@attach fromAction(tabHover, () => ({ enabled: layout.tabHoverPreviews }))}
 >
   {#each rows as row (row.key)}
     {#if row.type === "group"}
@@ -201,9 +202,11 @@
       ></div>
     {/if}
     <div
-      class="{tabClass} {currentTabId === item.id ? tabActiveClass : ''}"
-      class:tab-grouped={grouped}
-      class:tab-discarded={item.discarded}
+      class={[
+        tabClass,
+        currentTabId === item.id && tabActiveClass,
+        { "tab-grouped": grouped, "tab-discarded": item.discarded },
+      ]}
     >
       <div
         role="button"
@@ -250,7 +253,7 @@
             <Loader size="14" />
           </Spiner>
         {:else}
-          {@const CloseIcon = closeIcon}
+          {const CloseIcon = $derived(closeIcon)}
           <CloseIcon size={closeIconSize} />
         {/if}
       </ButtonTool>

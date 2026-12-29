@@ -49,8 +49,7 @@
         {#each STYLES as style (style.value)}
           <button
             type="button"
-            class="frame-choice"
-            class:selected={shown === style.value}
+            class={["frame-choice", { selected: shown === style.value }]}
             role="radio"
             aria-checked={shown === style.value}
             onclick={() => choose(style.value)}

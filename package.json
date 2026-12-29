@@ -1,6 +1,6 @@
 {
   "name": "figma-linux-next",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Unofficial Electron-based browser wrapper for the Figma web app on Linux. Not affiliated with or endorsed by Figma, Inc.",
   "main": "dist/main/main.js",
   "repository": "https://github.com/arximus88/figma-linux-next.git",
@@ -19,7 +19,7 @@
     "pack:pacman": "bun run build && electron-builder --config=config/builder.json -l pacman",
     "package": "rm -rf build/installers && bun run build && electron-builder --config=config/builder.json -l",
     "local:install": "sudo rm -rf /opt/figma-linux-next && sudo mkdir -p /opt/figma-linux-next && sudo cp -rf ./build/installers/linux-unpacked/* /opt/figma-linux-next/",
-    "test:unit": "bun test tests/unit/",
+    "test:unit": "bun test --parallel tests/unit/",
     "test:e2e": "ELECTRON_RUN_AS_NODE= ELECTRON_NO_ATTACH_CONSOLE= xvfb-run -a -s '-screen 0 1920x1080x24' playwright test",
     "//": "bun test (combined) conflicts with e2e due to electron preload - use test:unit && test:e2e separately",
     "check": "svelte-check",
@@ -34,31 +34,31 @@
     ]
   },
   "dependencies": {
-    "chokidar": "^6.0.0",
-    "electron-log": "^5.4.4",
-    "fontkit": "^3.0.0"
+    "chokidar": "^6.0.1",
+    "electron-log": "^5.5.0",
+    "fontkit": "^3.1.1"
   },
   "trustedDependencies": [
     "electron"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@playwright/test": "^1.65.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/fontkit": "^2.0.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "cross-env": "^10.1.0",
-    "electron": "45.6.1",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "nodemon": "^3.1.14",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
-    "svelte-preprocess": "^6.0.6",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vite-plugin-electron": "^1.2.0"
   },
   "overrides": {

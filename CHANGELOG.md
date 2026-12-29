@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-29
+
+A tab can be unloaded to free its memory without closing it. Electron moves to 45.8.2, and the
+font reader gets three security fixes.
+
+### Added
+
+- **Unload Tab** ([#40](https://github.com/arximus88/figma-linux-next/issues/40)).
+  Right-click a tab and choose Unload Tab: the file's page is shut down and its memory is freed,
+  while the tab keeps its place, name, group and hover preview. Click it to load the file again.
+  Unloading the tab you are looking at switches to the nearest loaded tab, or to Home. If Figma
+  has not finished saving the file, the app asks first. Undo history does not survive unloading,
+  the same as closing a tab. Thanks to [@EuropaYou](https://github.com/EuropaYou) for the request.
+
+### Changed
+
+- **Electron 45.8.2** (Chromium 156.0.8078.159, Node 24.24.0), along with Svelte 5.63.0, Vite 8.4.6,
+  chokidar 6.0.1 and electron-log 5.5.0. The project now builds with TypeScript 7.1 and Bun 1.5.
+
+### Security
+
+- **fontkit 3.1.1**, which reads your local fonts, fixes CVE-2026-151174, CVE-2026-151175 and
+  CVE-2026-151176.
+
 ## [0.27.0] - 2026-12-08
 
 The MCP server can now inspect and diff historical file versions, window teardown and menu updates

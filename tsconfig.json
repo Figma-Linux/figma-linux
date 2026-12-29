@@ -63,6 +63,9 @@
       "*": ["./node_modules/@types/*"]
     }
   },
+  // TypeScript 7.1 checks .svelte files through a content mapper; svelte-check picks the
+  // TS 7 backend automatically when `typescript` is 7.1+.
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
   "include": [
     "src/constants/**/*",
     "src/main/**/*",

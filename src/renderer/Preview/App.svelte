@@ -51,7 +51,7 @@
         <div class="shot preview" style:background={data.preview.backgroundColor ?? "transparent"}>
           <img
             src={data.preview.thumbnailUrl}
-            class:cover={data.preview.fullWidth}
+            class={{ cover: data.preview.fullWidth }}
             alt=""
             draggable="false"
             onerror={() => (previewBroken = true)}

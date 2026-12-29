@@ -76,6 +76,8 @@ export default class Tab {
   public pendingUserId?: string;
   /** Set by TabManager.reloadForNewSession: reload on next focus, the page loaded signed out. */
   public pendingSessionReload = false;
+  /** Figma said (setSaved) that this file has edits its server does not have yet. */
+  public hasUnsavedChanges = false;
 
   private _editorType: Types.EditorType | undefined;
   private _isLibrary = false;
@@ -316,5 +318,9 @@ export default class Tab {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (this.view.webContents as any).on("dom-ready", this.onDomReady.bind(this));
     this.view.webContents.on("did-create-window", this.onNewWindow.bind(this));
+    // A new document starts clean and reports its own state.
+    this.view.webContents.on("did-navigate", () => {
+      this.hasUnsavedChanges = false;
+    });
   }
 }

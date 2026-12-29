@@ -1,4 +1,4 @@
-import { describe, expect, test, mock, beforeEach, afterEach, spyOn } from "bun:test";
+import { describe, expect, test, mock, beforeEach, afterEach, afterAll, spyOn } from "bun:test";
 
 // Mock dependencies before anything else
 mock.module("electron-log/main", () => ({
@@ -108,7 +108,25 @@ import { storage } from "Main/Storage";
 import Tab from "Main/Ui/Tab";
 import TabGroupPromptView from "Main/Ui/TabGroupPromptView";
 import Window from "Main/Ui/Window";
+import { WarmTabManager } from "Main/Ui/WarmTabManager";
 import { NEW_FILE_TAB_TITLE } from "Const";
+
+// Most tests here never tear their Window down, so a warm-tab timer can still be pending when
+// the file ends. Since bun 1.5 module mocks no longer outlive their test file: the timer then
+// fires in the next file against the real, uninitialised storage and fails a test there.
+const scheduledWarmTabs = new Set<WarmTabManager>();
+const scheduleWarmTab = (WarmTabManager.prototype as any).scheduleWarmTab;
+(WarmTabManager.prototype as any).scheduleWarmTab = function (
+  this: WarmTabManager,
+  delayMs: number,
+) {
+  scheduledWarmTabs.add(this);
+  return scheduleWarmTab.call(this, delayMs);
+};
+afterAll(() => {
+  for (const warmTabs of scheduledWarmTabs) warmTabs.destroy();
+  (WarmTabManager.prototype as any).scheduleWarmTab = scheduleWarmTab;
+});
 
 /** The home tab landed on `url` — how figma.com tells the app whether it has a session. */
 function homeLandsOn(w: Window, url: string) {

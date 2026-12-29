@@ -11,6 +11,7 @@ import Window from "./Window";
 import Tab from "./Tab";
 import MenuManager from "./MenuManager";
 import { storage } from "Main/Storage";
+import { dialogs } from "Main/Dialogs";
 import { refreshSystemTheme, getResolvedFigmaTheme, isFigmaThemePreference } from "Main/Theme";
 import { CHROME_GPU, HOMEPAGE, NEW_FILE_TAB_TITLE } from "Const";
 import { WINDOW_DEFAULT_OPTIONS } from "Const/window";
@@ -427,6 +428,7 @@ export default class WindowManager {
     // Voice call
     ipcRegistry.on("setUsingMicrophone", this.setUsingMicrophone.bind(this), "WindowManager");
     ipcRegistry.on("setIsInVoiceCall", this.setIsInVoiceCall.bind(this), "WindowManager");
+    ipcRegistry.on("updateSaveStatus", this.updateSaveStatus.bind(this), "WindowManager");
 
     // Dev tools
     ipcRegistry.on("openDevTools", this.openDevTools.bind(this), "WindowManager");
@@ -485,6 +487,29 @@ export default class WindowManager {
     const window = this.windows.get(windowId || this.lastFocusedwindowId);
     if (!window) return;
     this.handleCloseTab(window, tabId);
+  }
+  private async unloadTabFromMenu(windowId: number, tabId: number) {
+    const window = this.windows.get(windowId || this.lastFocusedwindowId);
+    const tab = window?.tabs.get(tabId);
+    if (!window || !(tab instanceof Tab)) return;
+
+    if (tab.hasUnsavedChanges) {
+      const answer = await dialogs.showMessageBox({
+        type: "question",
+        title: "Figma",
+        message: `“${tab.title || "This file"}” has changes that are not saved yet.`,
+        detail: "Unloading the tab now may lose them.",
+        textOkButton: "Unload Anyway",
+        textCancelButton: "Cancel",
+        defaultFocusedButton: "Cancel",
+      });
+      // Closed or unloaded some other way while the question was up.
+      if (answer !== 0 || window.isDestroyed || window.tabs.get(tabId) !== tab) return;
+    }
+
+    if (!window.unloadTab(tabId)) return;
+    this.menuManager.deleteTabMenu(window.id, tabId);
+    this.refreshMenusAllWindows();
   }
   private focusNextTabFromMenu(windowId: number) {
     const window = this.windows.get(windowId || this.lastFocusedwindowId);
@@ -798,6 +823,7 @@ export default class WindowManager {
       tabInfo.url,
       window.getTabGroups(),
       currentGroupId,
+      window.canUnloadTab(tabId),
     );
   }
   private openMainTabMenuHandler(_: IpcMainEvent) {
@@ -913,6 +939,13 @@ export default class WindowManager {
     if (!window || tabId === undefined) return;
 
     window.setIsInVoiceCall(tabId, isInVoiceCall);
+  }
+  /** Figma's own "is everything saved" flag; the renderer is Figma's page, so only a real `false` counts. */
+  private updateSaveStatus(event: IpcMainEvent, saved: unknown) {
+    const tab = this.getWindowByWebContentsId(event.sender.id)?.getTabByWebContentsId(
+      event.sender.id,
+    );
+    if (tab) tab.hasUnsavedChanges = saved === false;
   }
   private setUsingMicrophone(event: IpcMainEvent, isUsingMicrophone: boolean) {
     const window = this.getWindowByWebContentsId(event.sender.id);
@@ -1065,6 +1098,7 @@ export default class WindowManager {
     app.on("newWindow", this.newWindowFromMenu.bind(this));
     app.on("reloadTab", this.reloadTabFromMenu.bind(this));
     app.on("closeTab", this.closeTabFromMenu.bind(this));
+    app.on("unloadTab", this.unloadTabFromMenu.bind(this));
     app.on("focusNextTab", this.focusNextTabFromMenu.bind(this));
     app.on("focusPrevTab", this.focusPrevTabFromMenu.bind(this));
     app.on("closeCurrentTab", this.closeCurrentTabFromMenu.bind(this));

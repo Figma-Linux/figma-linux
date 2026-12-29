@@ -25,6 +25,11 @@ export interface DiscardedTab {
   url: string;
   groupId?: string;
   pendingUserId?: string;
+  /** What the hover card shows, kept from the page when the user unloads a tab. */
+  previewData?: Types.TabPreviewData | null;
+  thumbnail?: string;
+  editorType?: Types.EditorType;
+  isLibrary?: boolean;
 }
 
 export default class TabManager {
@@ -239,6 +244,8 @@ export default class TabManager {
     tab.id = discarded.id;
     tab.title = discarded.title;
     tab.groupId = discarded.groupId;
+    tab.previewData = discarded.previewData ?? null;
+    tab.thumbnail = discarded.thumbnail;
 
     // Fold a deferred account switch into the initial load instead of the
     // normal live-tab path of loading once and re-navigating a second time
@@ -262,6 +269,43 @@ export default class TabManager {
     }
 
     return tab;
+  }
+
+  /**
+   * The reverse of reviveTab: destroy a live tab's page and leave a shell with
+   * the same id in the same slot. The view must already be off the screen and
+   * detached — that is Window.unloadTab's job.
+   */
+  public discardTab(tab: Tab): DiscardedTab {
+    const discarded: DiscardedTab = {
+      discarded: true,
+      id: tab.id,
+      title: tab.title,
+      url: tab.sessionUrl,
+      groupId: tab.groupId,
+      pendingUserId: tab.pendingUserId,
+      previewData: tab.previewData,
+      thumbnail: tab.thumbnail,
+      editorType: tab.editorType,
+      isLibrary: tab.isLibrary,
+    };
+    this.webContentsIndex.delete(tab.webContentsId);
+    if (!tab.view.webContents.isDestroyed()) tab.view.webContents.destroy();
+    // Same key, so the Map keeps the tab's place in the strip.
+    this.tabs.set(tab.id, discarded);
+    return discarded;
+  }
+
+  /** The loaded tab closest to `tabId` in the strip, right side first; undefined if none is. */
+  public getNearestLiveTabId(tabId: number): number | undefined {
+    const tabs = [...this.tabs.values()];
+    const index = tabs.findIndex((tab) => tab.id === tabId);
+    const right = tabs.slice(index + 1).find((tab) => tab instanceof Tab);
+    const left = tabs
+      .slice(0, Math.max(index, 0))
+      .reverse()
+      .find((tab) => tab instanceof Tab);
+    return (right ?? left)?.id;
   }
 
   public addCommunityTab() {

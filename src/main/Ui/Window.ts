@@ -1409,6 +1409,50 @@ export default class Window {
   public reloadTab(tabId: number) {
     this.tabManager.reloadTab(tabId);
   }
+  /** A file tab with a page to unload; the New File page has nothing to come back to. */
+  public canUnloadTab(tabId: number): boolean {
+    return (
+      this.tabManager.getAll().get(tabId) instanceof Tab && !this.tabManager.isNewFileTab(tabId)
+    );
+  }
+
+  /**
+   * Free a tab's memory without closing it ("Unload Tab"): its page is
+   * destroyed and the strip keeps an unloaded tab that loads again on click,
+   * like one restored lazily. If it was in front, the nearest *loaded* tab
+   * takes over, or Home — never another unloaded one, which would load it.
+   */
+  public unloadTab(tabId: number): boolean {
+    const tab = this.tabManager.getAll().get(tabId);
+    if (!(tab instanceof Tab) || !this.canUnloadTab(tabId)) return false;
+
+    this.hideTabPreview();
+    this.hideTabGroupPrompt();
+
+    if (this.tabManager.lastFocusedTab === tabId) {
+      const nextId = this.tabManager.getNearestLiveTabId(tabId);
+      if (this.settingsTab.isShown) {
+        // Settings stays in front; only the tab underneath changes.
+        if (nextId !== undefined) this.tabManager.focusTab(nextId);
+        else this.tabManager.focusMainTab();
+      } else if (nextId !== undefined) {
+        this.setTabFocus(nextId);
+      } else {
+        this.setFocusToMainTab();
+      }
+    }
+
+    this.window.contentView.removeChildView(tab.view);
+    this.tabManager.discardTab(tab);
+    // Not a tab the next lazy start should load ahead of time.
+    this.recentTabIds = this.recentTabIds.filter((id) => id !== tabId);
+
+    this.window.webContents.send("setTabDiscarded", tabId, true);
+    this.window.webContents.send("setLoading", tabId, false);
+    this.setUsingMicrophone(tabId, false);
+    this.setIsInVoiceCall(tabId, false);
+    return true;
+  }
   public closeTab(tabId: number) {
     // Guard: reject IDs that are not in the active tab list. The renderer sends
     // closeTab after setFocusToMainTab has already closed the tab internally
@@ -1756,17 +1800,17 @@ export default class Window {
     // that is what the official app does. The screenshot is the fallback for
     // tabs Figma sent nothing for (community, non-file pages) and is only
     // useful for background tabs: the active one is already on screen.
-    // A lazily restored tab that was never focused has none of this yet.
-    const live = tab instanceof Tab ? tab : undefined;
-    const preview = live?.previewData ?? null;
-    const image = active ? null : (live?.thumbnail ?? null);
+    // An unloaded tab shows what its page left behind; a lazily restored one
+    // that was never focused has none of this yet.
+    const preview = tab.previewData ?? null;
+    const image = active ? null : (tab.thumbnail ?? null);
     const content = this.window.getContentBounds();
     const payload: Types.TabPreviewPayload = {
       id: tab.id,
       title: tab.title ?? "",
       url: displayUrl(tab.url ?? (tab instanceof Tab ? tab.getUrl() : "")),
-      editorType: live?.editorType,
-      isLibrary: live?.isLibrary,
+      editorType: tab.editorType,
+      isLibrary: tab.isLibrary,
       preview,
       image,
       active,

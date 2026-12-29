@@ -112,6 +112,44 @@ describe("TabManager", () => {
       expect(tabManager.getByPath("/design/a")).toBe(shell);
     });
 
+    it("discardTab keeps the tab's slot, group and card data, and frees its page", () => {
+      const a = tabManager.addTab("https://www.figma.com/design/a", "A");
+      const b = tabManager.addTab("https://www.figma.com/design/b", "B");
+      const c = tabManager.addTab("https://www.figma.com/design/c", "C");
+      b.groupId = "group-b";
+      b.thumbnail = "data:image/jpeg;base64,x";
+      b.pendingUserId = "42";
+      const destroy = spyOn(b.view.webContents, "destroy");
+      const { webContentsId } = b;
+
+      const shell = tabManager.discardTab(b);
+
+      expect(destroy).toHaveBeenCalledTimes(1);
+      expect([...tabManager.getAll().keys()]).toEqual([a.id, b.id, c.id]);
+      expect(tabManager.getByWebContentsId(webContentsId)).toBeUndefined();
+      expect(tabManager.getAll().get(b.id)).toBe(shell);
+      expect(shell.discarded).toBe(true);
+      expect(shell.title).toBe("B");
+      expect(shell.url).toBe("https://www.figma.com/design/b");
+      expect(shell.groupId).toBe("group-b");
+      expect(shell.pendingUserId).toBe("42");
+      expect(tabManager.reviveTab(shell).thumbnail).toBe("data:image/jpeg;base64,x");
+    });
+
+    it("getNearestLiveTabId prefers the right neighbour and skips unloaded tabs", () => {
+      const a = tabManager.addTab("https://www.figma.com/design/a", "A");
+      const b = tabManager.addTab("https://www.figma.com/design/b", "B");
+      const c = tabManager.addTab("https://www.figma.com/design/c", "C");
+      const d = tabManager.addTab("https://www.figma.com/design/d", "D");
+      expect(tabManager.getNearestLiveTabId(b.id)).toBe(c.id);
+      tabManager.discardTab(c);
+      expect(tabManager.getNearestLiveTabId(b.id)).toBe(d.id);
+      tabManager.discardTab(d);
+      expect(tabManager.getNearestLiveTabId(b.id)).toBe(a.id);
+      tabManager.discardTab(a);
+      expect(tabManager.getNearestLiveTabId(b.id)).toBeUndefined();
+    });
+
     it("revive in place: same id, title, group and order, routable by webContents id", () => {
       const a = tabManager.addTab("https://www.figma.com/design/a", "A");
       const shell = tabManager.addDiscardedShell(

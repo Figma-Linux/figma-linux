@@ -120,7 +120,7 @@ modules:
       - cp flatpak/package-lock.json dist/package-lock.json
       - cd dist && npm install --omit=dev --offline --no-audit --no-fund && rm -f package-lock.json && cd ..
       - mkdir -p /app/main
-      - unzip -q flatpak-node/cache/electron/electron-v45.6.1-linux-x64.zip -d /app/main
+      - unzip -q flatpak-node/cache/electron/electron-v45.8.2-linux-x64.zip -d /app/main
       - mkdir -p /app/main/resources/app
       - cp -a dist/. /app/main/resources/app/
       - install -Dm755 run.sh /app/bin/figma-linux-next
@@ -135,8 +135,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/arximus88/figma-linux-next.git
-        tag: v0.27.0
-        commit: 14f6b331393657e0b6b6c9cf54ccf92825fa9e0b
+        tag: v0.28.0
       - generated-sources.json
       # These four overwrite what the git checkout brought in. Packaging metadata
       # is edited here and takes effect on the next build; read from the tag it

@@ -175,7 +175,7 @@ export default class TabManager {
           return this.tabs.get(id);
         } else if (this.mainTab.id === id) {
           return this.mainTab;
-        } else if (this.communityTab.id === id) {
+        } else if (this.communityTab?.id === id) {
           return this.communityTab;
         }
       }
@@ -231,6 +231,14 @@ export default class TabManager {
   }
   public focusCommunityTab() {
     this.lastFocusedTab = this.communityTab.id;
+  }
+  public setBoundsForActiveTab(bounds: Rectangle) {
+    const activeTab =
+      this.lastFocusedTab === undefined ? this.mainTab : this.getById(this.lastFocusedTab);
+
+    if (activeTab) {
+      activeTab.setBounds(bounds);
+    }
   }
   public setBoundsForAllTab(bounds: Rectangle) {
     this.mainTab.setBounds(bounds);

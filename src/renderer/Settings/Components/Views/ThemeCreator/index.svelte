@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { resolve } from "path";
   import { Text, Label, Flex, Grid, ZoomView, ButtonTool } from "Common";
   import { RadioNormal, RadioChecked } from "Common/Icons";
   import { InputText, InputRange } from "Common/Input";
+  import { isDev } from "Utils/Common";
   import { getColorPallet } from "Utils/Render";
   import {
     settings,
@@ -37,34 +37,54 @@
   let previewer: HTMLDivElement;
   let maskBounds = { width: 0, height: 0 };
 
-  let webviews: any[] = [];
+  const previewPreload = `file://${
+    isDev
+      ? resolve(process.cwd(), "dist/renderer", "themePreviewPreload.js")
+      : resolve(__dirname, "renderer", "themePreviewPreload.js")
+  }`;
 
-  onMount(() => {
-    webviews.forEach((webview, index) => {
-      webview.addEventListener("dom-ready", () => {
-        if (previewer) {
-          const width = previewer.getBoundingClientRect().width;
-          const height = previewer.getBoundingClientRect().height;
-          maskBounds = {
-            width,
-            height,
-          };
+  $: isActive = zIndex === 2;
+
+  function setupPreview(webview: any) {
+    let unsubscribe: (() => void) | undefined;
+    let initTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const onDomReady = () => {
+      if (previewer) {
+        const { width, height } = previewer.getBoundingClientRect();
+        maskBounds = { width, height };
+      }
+
+      if (initTimer) {
+        clearTimeout(initTimer);
+      }
+
+      initTimer = setTimeout(() => {
+        if (unsubscribe) {
+          unsubscribe();
         }
 
-        setTimeout(() => {
-          webview.send("getThemeCreatorPalette", $creatorTheme.theme.palette);
+        unsubscribe = creatorTheme.subscribe((store) => {
+          webview.send("getThemeCreatorPalette", store.theme.palette);
+          webview.send("changeZoomFactor", store.zoom);
+        });
+      }, 1000);
+    };
 
-          creatorTheme.subscribe((store) => {
-            if (webviews.length === 0 || !webviews[index]) {
-              return;
-            }
-            webview.send("getThemeCreatorPalette", store.theme.palette);
-            webview.send("changeZoomFactor", store.zoom);
-          });
-        }, 1000);
-      });
-    });
-  });
+    webview.addEventListener("dom-ready", onDomReady);
+
+    return {
+      destroy() {
+        webview.removeEventListener("dom-ready", onDomReady);
+        if (initTimer) {
+          clearTimeout(initTimer);
+        }
+        if (unsubscribe) {
+          unsubscribe();
+        }
+      },
+    };
+  }
 
   $: isValidName = $themeNameError === "";
   $: isValidAuthor = $themeAuthorError === "";
@@ -139,66 +159,21 @@
               user-select: ${$settings.app.useOldPreviewer ? "none" : "all"};
             `}
           >
-            <webview
-              bind:this={webviews[0]}
-              preload={`file://${resolve(
-                process.cwd(),
-                "dist/renderer",
-                "themePreviewPreload.js",
-              )}`}
-              style={`
-                  user-select: none;
-                  width: 1099px;
-                  height: 609px;
-                `}
-              title="Figma recent files"
-              src="https://www.figma.com/files/recent"
-            />
-            <webview
-              bind:this={webviews[1]}
-              preload={`file://${resolve(
-                process.cwd(),
-                "dist/renderer",
-                "themePreviewPreload.js",
-              )}`}
-              style={`
-                  user-select: none;
-                  width: 1099px;
-                  height: 609px;
-                `}
-              title="Figma recent files"
-              src="https://www.figma.com/files/recent"
-            />
-            <webview
-              bind:this={webviews[2]}
-              preload={`file://${resolve(
-                process.cwd(),
-                "dist/renderer",
-                "themePreviewPreload.js",
-              )}`}
-              style={`
-                  user-select: none;
-                  width: 1099px;
-                  height: 609px;
-                `}
-              title="Figma recent files"
-              src="https://www.figma.com/files/recent"
-            />
-            <webview
-              bind:this={webviews[3]}
-              preload={`file://${resolve(
-                process.cwd(),
-                "dist/renderer",
-                "themePreviewPreload.js",
-              )}`}
-              style={`
-                  user-select: none;
-                  width: 1099px;
-                  height: 609px;
-                `}
-              title="Figma recent files"
-              src="https://www.figma.com/files/recent"
-            />
+            {#if isActive && !$settings.app.useOldPreviewer}
+              {#each [0, 1, 2, 3] as index (index)}
+                <webview
+                  use:setupPreview
+                  preload={previewPreload}
+                  style={`
+                    user-select: none;
+                    width: 1099px;
+                    height: 609px;
+                  `}
+                  title="Figma recent files"
+                  src="https://www.figma.com/files/recent"
+                />
+              {/each}
+            {/if}
           </iframeView>
           <Tutorial slot="layout_1" />
         </ZoomView>

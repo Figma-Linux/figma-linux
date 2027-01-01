@@ -355,12 +355,13 @@ export class ThemesApplier {
             `${cssRule.selectorText}::-webkit-scrollbar-thumb { background: var(--color-scrollbar, rgba(179, 179, 179, 0.5)); border-radius: 10px; }`,
           );
         }
-        additionStyleRules.push(
-          `button[class*=css_builder--colorBgPressed] { color: var(--fg-toolbar-active); }`,
-        );
-        additionStyleRules.push(`input { color: var(--text-active); }`);
       }
     }
+
+    additionStyleRules.push(
+      `button[class*=css_builder--colorBgPressed] { color: var(--fg-toolbar-active); }`,
+    );
+    additionStyleRules.push(`input { color: var(--text-active); }`);
 
     if (additionStyleRules.length) {
       const newStyles = document.createElement("style");

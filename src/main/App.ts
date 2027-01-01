@@ -109,20 +109,12 @@ export default class App {
     // Full flags reference: https://peter.sh/experiments/chromium-command-line-switches/
     const switches = storage.settings.app.commandSwitches;
 
-    if (!switches.length) {
-      return;
-    }
-
     for (const item of switches) {
       app.commandLine.appendSwitch(item.switch, item.value);
     }
 
-    const colorSpace = storage.settings.app.enableColorSpaceSrgb;
-
-    if (colorSpace) {
+    if (storage.settings.app.enableColorSpaceSrgb) {
       app.commandLine.appendSwitch("force-color-profile", "srgb");
-    } else {
-      app.commandLine.appendSwitch("disable-color-correct-rendering");
     }
   }
   private setAuthedUsers(_: IpcMainEvent, userIds: string[]) {

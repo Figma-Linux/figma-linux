@@ -354,4 +354,29 @@ describe("TabManager", () => {
       expect(loadUrlSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe("setBoundsForActiveTab", () => {
+    it("resizes only the focused tab and skips inactive mainTab", () => {
+      const bounds = { x: 0, y: 40, width: 1200, height: 800 };
+      const tab = tabManager.addTab("https://test.com", "Design");
+      tabManager.focusTab(tab.id);
+      const mainBounds = spyOn(tabManager.mainTab, "setBounds");
+      const tabBounds = spyOn(tab, "setBounds");
+
+      tabManager.setBoundsForActiveTab(bounds);
+
+      expect(mainBounds).not.toHaveBeenCalled();
+      expect(tabBounds).toHaveBeenCalledWith(bounds);
+    });
+
+    it("resizes mainTab when mainTab is focused", () => {
+      const bounds = { x: 0, y: 40, width: 1200, height: 800 };
+      tabManager.focusMainTab();
+      const mainBounds = spyOn(tabManager.mainTab, "setBounds");
+
+      tabManager.setBoundsForActiveTab(bounds);
+
+      expect(mainBounds).toHaveBeenCalledWith(bounds);
+    });
+  });
 });

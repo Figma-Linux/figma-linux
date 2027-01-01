@@ -20,7 +20,12 @@ export interface WarmTabHost {
   attachHidden(tab: Tab): void;
   /** Take a warm tab that is about to be destroyed out of the view tree. */
   detach(tab: Tab): void;
+  /** Optional gate to skip eager background pre-warming (e.g. on low-RAM machines). */
+  shouldWarm?(): boolean;
 }
+
+/** Skip eager hidden new-file pre-warming on <=8 GiB machines (7.3–8.0 GiB reported). */
+export const WARM_TAB_MIN_SYSTEM_MEMORY_BYTES = 9 * 1024 ** 3;
 
 /**
  * WarmTabManager — the pre-warmed background "new file" tab state machine.
@@ -161,6 +166,7 @@ export class WarmTabManager {
 
   private scheduleWarmTab(delayMs: number): void {
     if (this.destroyed || this.warmTabScheduled) return;
+    if (this.host.shouldWarm && !this.host.shouldWarm()) return;
     this.warmTabScheduled = true;
     this.warmTabTimer = setTimeout(() => {
       this.warmTabTimer = null;
@@ -173,6 +179,7 @@ export class WarmTabManager {
 
   private initWarmTab(): void {
     if (this.destroyed) return;
+    if (this.host.shouldWarm && !this.host.shouldWarm()) return;
     const userId = this.host.getUserId();
     if (!userId) return;
 

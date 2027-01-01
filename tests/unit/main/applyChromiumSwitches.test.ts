@@ -75,9 +75,14 @@ describe("applyChromiumSwitches — Wayland vs X11 truth-table", () => {
     expect(features()).toContain("DirectRenderingDisplayCompositor");
     expect(features()).not.toContain("WaylandWindowDecorations");
     expect(has("ozone-platform")).toBe(false);
-    // colorspace defaults off → disable-color-correct-rendering
-    expect(has("disable-color-correct-rendering")).toBe(true);
+    // colorspace defaults off → let Chromium use default color management (no deprecated flag)
+    expect(has("disable-color-correct-rendering")).toBe(false);
     expect(has("force-color-profile")).toBe(false);
+    // Background throttling stays enabled unless CDP explicitly disables it in index.ts
+    expect(has("disable-background-timer-throttling")).toBe(false);
+    expect(has("disable-renderer-backgrounding")).toBe(false);
+    // Deprecated Chromium flag is not passed
+    expect(has("enable-webgl2-compute-context")).toBe(false);
   });
 
   test("X11 + enableWebGPU: forces ozone-platform=x11 and enables unsafe-webgpu for shaders", () => {
@@ -101,6 +106,9 @@ describe("applyChromiumSwitches — Wayland vs X11 truth-table", () => {
     expect(has("ignore-gpu-blocklist")).toBe(false);
     expect(has("enable-unsafe-webgpu")).toBe(false);
     expect(has("ozone-platform")).toBe(false);
+    expect(has("disable-background-timer-throttling")).toBe(false);
+    expect(has("disable-renderer-backgrounding")).toBe(false);
+    expect(has("enable-webgl2-compute-context")).toBe(false);
   });
 
   test("Wayland + enableWebGPU on an allowlisted NVIDIA driver: stays native Wayland, no unsafe-webgpu", () => {

@@ -123,8 +123,6 @@ export function applyChromiumSwitches(
 
   if (settings.enableColorSpaceSrgb) {
     app.commandLine.appendSwitch("force-color-profile", "srgb");
-  } else {
-    app.commandLine.appendSwitch("disable-color-correct-rendering");
   }
 }
 
@@ -222,16 +220,13 @@ function applyDefaultOptimizations(
 
   // WebGL optimizations for Figma's canvas engine
   app.commandLine.appendSwitch("enable-webgl");
-  app.commandLine.appendSwitch("enable-webgl2-compute-context");
   app.commandLine.appendSwitch("enable-accelerated-2d-canvas");
 
   // Disable smooth scrolling to let Figma handle it
   app.commandLine.appendSwitch("disable-smooth-scrolling");
 
-  // Performance optimizations
+  // Native GPU memory buffers (background throttling is disabled only when CDP is enabled in index.ts)
   app.commandLine.appendSwitch("enable-native-gpu-memory-buffers");
-  app.commandLine.appendSwitch("disable-background-timer-throttling");
-  app.commandLine.appendSwitch("disable-renderer-backgrounding");
 
   logger.info(
     `Applied default performance optimizations for Linux (session: ${isWayland ? "Wayland" : "X11"}${

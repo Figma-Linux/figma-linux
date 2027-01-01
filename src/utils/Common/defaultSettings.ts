@@ -24,7 +24,6 @@ export const BASE_DEFAULT_SETTINGS: Types.SettingsInterface = {
     saveLastOpenedTabs: true,
     exportDir: "",
     commandSwitches: [
-      { switch: "enable-experimental-canvas-features" },
       // Vulkan switches (use-vulkan, enable-unsafe-webgpu) are managed automatically
       // by App.ts based on session type (Wayland vs X11). Add them here only to
       // force-enable on Wayland.

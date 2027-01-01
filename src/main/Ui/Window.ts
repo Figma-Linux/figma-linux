@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import os from "node:os";
 import {
   app,
   BrowserWindow,
@@ -15,7 +16,7 @@ import TabPreviewView from "./TabPreviewView";
 import TabGroupPromptView from "./TabGroupPromptView";
 import { ModalViewManager } from "./ModalViewManager";
 import TabManager, { type DiscardedTab } from "./TabManager";
-import { WarmTabManager } from "./WarmTabManager";
+import { WARM_TAB_MIN_SYSTEM_MEMORY_BYTES, WarmTabManager } from "./WarmTabManager";
 import { WindowGeometry } from "./WindowGeometry";
 import { logger } from "../Logger";
 
@@ -167,6 +168,7 @@ export default class Window {
           // never attached
         }
       },
+      shouldWarm: () => os.totalmem() > WARM_TAB_MIN_SYSTEM_MEMORY_BYTES,
     });
     this.state = state;
 

@@ -1,3 +1,4 @@
+import os from "node:os";
 import { describe, expect, test, mock, beforeEach, afterEach, afterAll, spyOn } from "bun:test";
 
 // Mock dependencies before anything else
@@ -1164,6 +1165,7 @@ describe("Warm tab lifecycle", () => {
   let scheduled: Array<{ fn: () => void; delay: number }>;
   let setTimeoutSpy: any;
   let loadUrlSpy: any;
+  let totalmemSpy: any;
   let lastWarmTab: any;
 
   /** Find the args of the most recent send(channel, ...) call, or undefined. */
@@ -1173,6 +1175,7 @@ describe("Warm tab lifecycle", () => {
   }
 
   beforeEach(() => {
+    totalmemSpy = spyOn(os, "totalmem").mockReturnValue(16 * 1024 ** 3);
     scheduled = [];
     setTimeoutSpy = spyOn(globalThis, "setTimeout").mockImplementation(((
       fn: () => void,
@@ -1191,6 +1194,7 @@ describe("Warm tab lifecycle", () => {
   });
 
   afterEach(() => {
+    totalmemSpy.mockRestore();
     setTimeoutSpy.mockRestore();
     loadUrlSpy.mockRestore();
   });
@@ -1205,6 +1209,12 @@ describe("Warm tab lifecycle", () => {
   test("first setUserId schedules a warm tab (2000ms)", () => {
     w.setUserId("user-1");
     expect(scheduled.some((t) => t.delay === 2000)).toBe(true);
+  });
+
+  test("skips scheduling a warm tab on low-memory systems (<= 9 GiB)", () => {
+    totalmemSpy.mockReturnValue(8 * 1024 ** 3);
+    w.setUserId("user-1");
+    expect(scheduled.some((t) => t.delay === 2000)).toBe(false);
   });
 
   test("does not double-schedule while one is already pending", () => {

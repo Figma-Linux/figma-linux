@@ -557,9 +557,8 @@ export default class TabManager {
     this.lastFocusedTab = this.communityTab.id;
   }
   public setBoundsForActiveTab(bounds: Rectangle) {
-    this.mainTab.setBounds(bounds);
     const active = this.getById(this.lastFocusedTab);
-    if (active && active !== this.mainTab && !("discarded" in active)) {
+    if (active && !("discarded" in active)) {
       active.setBounds(bounds);
     }
   }

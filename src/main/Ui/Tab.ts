@@ -71,7 +71,7 @@ export default class Tab {
     this.view = new BrowserView(options);
     this.id = this.view.webContents.id;
 
-    this.setAutosize(true);
+    this.setAutosize(false);
 
     app.emit("requestBoundsForTabView", this.windowId);
   }

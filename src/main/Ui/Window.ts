@@ -221,7 +221,7 @@ export default class Window {
   public updateTabsBounds() {
     const bounds = this.calcBoundsForTabView();
 
-    this.tabManager.setBoundsForAllTab(bounds);
+    this.tabManager.setBoundsForActiveTab(bounds);
   }
   public closeAllTab(_: IpcMainEvent) {
     const tabs = this.tabManager.getAll();
@@ -467,6 +467,7 @@ export default class Window {
     this.window.webContents.send("tabWasClosed", tabId);
   }
   public setFocusToMainTab() {
+    const bounds = this.calcBoundsForTabView();
     const mainTab = this.tabManager.mainTab;
 
     try {
@@ -477,6 +478,7 @@ export default class Window {
     }
     this.tabManager.focusMainTab();
     this.closeNewFileTab();
+    mainTab.setBounds(bounds);
     this.window.webContents.send("focusTab", "mainTab");
 
     app.emit("needUpdateMenu", this.id, null, { "close-tab": false });

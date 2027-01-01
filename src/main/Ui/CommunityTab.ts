@@ -63,7 +63,7 @@ export default class CommunityTab {
     this.view = new BrowserView(options);
     this.id = this.view.webContents.id;
 
-    this.setAutosize(true);
+    this.setAutosize(false);
 
     isDev && toggleDetachedDevTools(this.view.webContents);
 

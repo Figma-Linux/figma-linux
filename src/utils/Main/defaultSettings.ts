@@ -20,8 +20,8 @@ export const DEFAULT_SETTINGS: Types.SettingsInterface = {
       // { switch: "enable-unsafe-webgpu" },
       // { switch: "enable-skia-graphite" },
       // { switch: "enable-accelerated-2d-canvas" },
-      { switch: "enable-experimental-canvas-features" },
-      { switch: "use-vulkan" },
+      // { switch: "enable-experimental-canvas-features" },
+      // { switch: "use-vulkan" },
     ],
     fontDirs: [
       "/usr/share/fonts",
